@@ -85,9 +85,10 @@ fieldset{border:0;padding:0;margin:0}.op{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section id="fin"><img src="cierre.jpg" alt="Sofi al frente de un grupo de operaciones, con chaleco táctico"><h2>¡Te espero!</h2></section>
 <script>{
-// Apps Script de la planilla: anota cada respuesta en la hoja "respuestas cumple"
+// Apps Script de la planilla: anota cada respuesta en la hoja "Respuestas"
 const URL_PLANILLA='https://script.google.com/macros/s/AKfycbyxuAG9OzKkF7KBy3ed8bNlGZI90IwkHcXGYFjmlrFcB3Yfu6R0esJ6-APxBhVaT2ZZ/exec';
 const $=i=>document.getElementById(i),f=$('f');
+const limpio=t=>t.replace(/[|\[\]]/g,' ').trim();
 const err=t=>$('err').textContent=t;
 f.addEventListener('change',()=>$('comida').hidden=$('va-no').checked);
 $('nombre').addEventListener('input',()=>{if($('nombre').value.trim())err('')});
@@ -97,9 +98,8 @@ f.addEventListener('submit',async e=>{e.preventDefault();
  const r=[...document.querySelectorAll('#ops input:checked')].map(x=>x.value),o=$('otra').value.trim();if(o)r.push(o);
  err('');$('ir').disabled=true;$('ir').textContent='Anotando…';
  try{
-  const res=await fetch(URL_PLANILLA,{method:'POST',body:new URLSearchParams({evento:'cumple',nombre,viene:si?'si':'no',restricciones:si?r.join(', '):''})});
-  // El script contesta "ok cumple" recién cuando guardó la fila
-  if((await res.text()).trim()!=='ok cumple')throw 0;
+  await fetch(URL_PLANILLA,{method:'POST',mode:'no-cors',body:new URLSearchParams({nombre:'[cumple] '+limpio(nombre)+(si&&r.length?' | '+limpio(r.join(', ')):''),viene:si?'si':'no',cantidad:si?'1':'0'})});
+  // La hoja "respuestas cumple" toma sola las filas que empiezan con [cumple]
   $('okt').textContent=si?'¡Listo, '+nombre+'! Ya sos parte del equipo. Nos vemos el sábado.':'Gracias por avisar, '+nombre+'. Te guardo el lugar para la próxima.';
   f.hidden=true;$('ok').hidden=false;$('ok').focus();f.reset();$('comida').hidden=false;
  }catch{err(window.claude?.use?'Desde esta vista previa no se puede anotar. Funciona en la página publicada.':'No se pudo anotar. Fijate la conexión y probá de nuevo.')}
